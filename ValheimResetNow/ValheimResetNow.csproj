@@ -29,9 +29,13 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="JotunnLib" Version="2.30.0" />
+        <PackageReference Include="JotunnLib" Version="2.30.2" />
         <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
         <PackageReference Include="YamlDotNet" Version="16.0.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Reference Remove="UnityEngine.ProfilerModule" Condition="!Exists('$(VALHEIM_MANAGED)/UnityEngine.ProfilerModule.dll')" />
     </ItemGroup>
 
     <ItemGroup>

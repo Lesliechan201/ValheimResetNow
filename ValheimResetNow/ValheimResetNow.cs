@@ -14,7 +14,7 @@ namespace ValheimResetNow
     {
         public const string PluginGUID = "Leslie.ValheimResetNow";
         public const string PluginName = "ValheimResetNow";
-        public const string PluginVersion = "0.1.0";
+        public const string PluginVersion = "0.3.0";
 
         internal static ValheimResetNow Instance;
 

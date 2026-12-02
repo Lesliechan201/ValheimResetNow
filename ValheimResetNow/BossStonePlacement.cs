@@ -77,7 +77,7 @@ namespace ValheimResetNow
         private static string NameOf(ZoneSystem.ZoneLocation location)
         {
             if (!string.IsNullOrEmpty(location.m_prefabName)) { return location.m_prefabName; }
-            try { return location.m_prefab.Name; }
+            try { return location.m_prefab.name; }
             catch (Exception) { return null; }
         }
 

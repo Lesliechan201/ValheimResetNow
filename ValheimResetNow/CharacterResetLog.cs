@@ -39,8 +39,6 @@ namespace ValheimResetNow
 
         private static Book book;
 
-        private static readonly Dictionary<string, long> newestByLocation = new Dictionary<string, long>();
-
         private static bool dirty;
 
         internal static string KeyFor(string location, Vector3 pos)
@@ -48,12 +46,16 @@ namespace ValheimResetNow
             return location + "@" + Mathf.RoundToInt(pos.x) + "," + Mathf.RoundToInt(pos.z);
         }
 
+        private static string OwnerKey(long playerId)
+        {
+            return playerId != 0L ? playerId.ToString() : "unknown";
+        }
+
         internal static void Load()
         {
             if (book != null) { return; }
 
             book = new Book();
-            newestByLocation.Clear();
             dirty = false;
 
             string path = FilePath();
@@ -74,45 +76,35 @@ namespace ValheimResetNow
                     book = reader.Deserialize<Book>(stream) ?? new Book();
                 }
                 if (book.Players == null) { book.Players = new Dictionary<string, Character>(); }
-
-                Reindex();
             }
             catch (Exception)
             {
                 book = new Book();
-                newestByLocation.Clear();
                 string wreck = path + ".broken";
                 try { File.Copy(path, wreck, true); } catch (Exception) { }
             }
         }
 
-        private static void Reindex()
-        {
-            newestByLocation.Clear();
-            foreach (KeyValuePair<string, Character> player in book.Players)
-            {
-                if (player.Value == null || player.Value.Resets == null) { continue; }
-                foreach (KeyValuePair<string, Entry> reset in player.Value.Resets)
-                {
-                    long known;
-                    if (newestByLocation.TryGetValue(reset.Key, out known) && known >= reset.Value.At) { continue; }
-                    newestByLocation[reset.Key] = reset.Value.At;
-                }
-            }
-        }
-
-        internal static long LastReset(string key)
+        internal static long LastReset(long playerId, string key)
         {
             Load();
-            long when;
-            return newestByLocation.TryGetValue(key, out when) ? when : 0L;
+
+            Character character;
+            if (!book.Players.TryGetValue(OwnerKey(playerId), out character) ||
+                character == null || character.Resets == null)
+            {
+                return 0L;
+            }
+
+            Entry entry;
+            return character.Resets.TryGetValue(key, out entry) && entry != null ? entry.At : 0L;
         }
 
         internal static void Record(long playerId, string playerName, string location, Vector3 pos, long whenUnix)
         {
             Load();
 
-            string owner = playerId != 0L ? playerId.ToString() : "unknown";
+            string owner = OwnerKey(playerId);
             Character character;
             if (!book.Players.TryGetValue(owner, out character) || character == null)
             {
@@ -132,12 +124,6 @@ namespace ValheimResetNow
             entry.At = whenUnix;
             entry.AtUtc = DateTimeOffset.FromUnixTimeSeconds(whenUnix).UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ");
             entry.Count++;
-
-            long known;
-            if (!newestByLocation.TryGetValue(key, out known) || known < whenUnix)
-            {
-                newestByLocation[key] = whenUnix;
-            }
 
             dirty = true;
 
@@ -174,7 +160,6 @@ namespace ValheimResetNow
         {
             Flush();
             book = null;
-            newestByLocation.Clear();
             dirty = false;
         }
 

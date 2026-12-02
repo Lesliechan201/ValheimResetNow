@@ -38,7 +38,7 @@ Uses StarLevelSystem's API to do the resets and is a hard requirement. The added
 a scheduled reset that is due per Star Level System's configs and also allow a manual reset of the location by placing a trophy corresponding to the boss stone 
 and consuming it. Should work on single player world, dedicated server, fresh world gen, and filling old worlds on Valheim 1.0. By default trophy resets also have a timer
 based on the SLS config and players will not be able to sit at a single dungeon and reset it constantly with trophies. Server/Admin configs to allow force due scheduled 
-resets 
+resets and to bypass trophy reset timers on same locations.
 
 Discord/Github where you can find me. Also feel free to join the server this mod was designed for via the discord.
 

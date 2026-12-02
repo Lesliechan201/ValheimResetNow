@@ -94,7 +94,7 @@ namespace ValheimResetNow
 
             StarLevelSystem.API.GetLocationResetTargetInfo(location, target =>
             {
-                float manual = Remaining(location, center, target);
+                float manual = Remaining(playerId, location, center, target);
                 double scheduled = ScheduledSeconds(location, center);
 
                 Stamp(zdo, manual > 0f ? Now() + (long)manual : 0L, scheduled);
@@ -194,7 +194,8 @@ namespace ValheimResetNow
             return true;
         }
 
-        private static float Remaining(string location, Vector3 center, Dictionary<string, object> target)
+        private static float Remaining(long playerId, string location, Vector3 center,
+                                       Dictionary<string, object> target)
         {
             string key = CharacterResetLog.KeyFor(location, center);
 
@@ -210,7 +211,7 @@ namespace ValheimResetNow
                 return 0f;
             }
 
-            long last = CharacterResetLog.LastReset(key);
+            long last = CharacterResetLog.LastReset(playerId, key);
             if (last <= 0L)
             {
                 return 0f;
@@ -250,7 +251,7 @@ namespace ValheimResetNow
             zdo.Set(StampedAtKey, Now());
         }
 
-        private static void Restamp(ZDOID stone, string location, Vector3 center)
+        private static void Restamp(ZDOID stone, long playerId, string location, Vector3 center)
         {
             if (ZDOMan.instance == null) { return; }
 
@@ -260,7 +261,7 @@ namespace ValheimResetNow
 
             StarLevelSystem.API.GetLocationResetTargetInfo(location, target =>
             {
-                float manual = Remaining(location, center, target);
+                float manual = Remaining(playerId, location, center, target);
                 double scheduled = ScheduledSeconds(location, center);
 
                 Stamp(zdo, manual > 0f ? Now() + (long)manual : 0L, scheduled);
@@ -370,7 +371,7 @@ namespace ValheimResetNow
 
                     RenewalEffects.Announce(sender, stonePos);
 
-                    Restamp(stone, location, center);
+                    Restamp(stone, playerId, location, center);
 
                     Tell(sender, stone, StateDone, 0f, string.Empty);
                 });
